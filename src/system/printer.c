@@ -81,6 +81,10 @@ void innerPrint(Box box, Readable readable, FILE* file) {
             innerPrint(getCar(&box), readable, file);
             box = getCdr(&box);
         }
+        if (getTag(&box) == TAG_SYMBOL) {
+            fprintf(file, " . ");
+            innerPrint(box, readable, file);
+        }
         fprintf(file, ")]");
         break;
     default:

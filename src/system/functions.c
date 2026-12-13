@@ -250,6 +250,7 @@ Box specialFormLambda(Box box) {
     // statements are inside a (do) statement
 
     // Checks that binding is either nil or a list of symbols
+    if (getTag(&box) != TAG_CONS) return boxSignal(SIGNAL_LAMBDA_ARGS);
     Box bindingsBox = getCar(&box);
 
     if (getTag(&bindingsBox) != TAG_NIL && getTag(&bindingsBox) != TAG_CONS)
@@ -257,18 +258,12 @@ Box specialFormLambda(Box box) {
 
     for(; getTag(&bindingsBox) == TAG_CONS; bindingsBox = getCdr(&bindingsBox)) {
         Box bindingBox = getCar(&bindingsBox);
-        if (getTag(&bindingBox) != TAG_SYMBOL) return boxSignal(SIGNAL_LAMBDA_ARGS);
+        if (getTag(&bindingBox) != TAG_SYMBOL && getTag(&bindingBox) != TAG_NIL)
+            return boxSignal(SIGNAL_LAMBDA_ARGS);
     }
     doDebug(
         Print(getCar(&box), stderr);
         logDebug(" ^ Bindings");
-        int i;
-        Box iter;
-        for(iter = getCdr(&box), i = 0; getTag(&iter) == TAG_CONS; iter = getCdr(&iter), i++) {
-            fprintf(stderr, "%2d: ", i);
-            Print(getCar(&iter), stderr);
-        }
-        logDebug(" ^ Expressions");
     );
 
     // Statements can potentially be anything, if it's a cons it's a proper

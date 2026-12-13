@@ -96,14 +96,19 @@ static inline Box GCapplyList(Box box, FormType *formType, int *hasFrame) {
             framePush();
         }
 
-        int i = 0;
+        int i = 1;
         Box symbols;
         if (bindingSize > 0) {  // TODO: can I avoid check?
-            for(symbols = getCar(&bindings[0]), i = 1
-                ; getTag(&symbols) == TAG_CONS // && i < bindingSize
-                ; symbols = getCdr(&symbols), ++i) {
+            for(symbols = getCar(&bindings[0])
+                ; getTag(&symbols) == TAG_CONS
+                ; symbols = getCdr(&symbols)) {
 
                 const Box symbol = getCar(&symbols);
+                // Treats nils in args as non bindings ((lambda (a nil b) ()) 1 2 3)
+                // will have a = 1 b = 2
+                // Also useful for variadics ((lambda (nil . a) ()) 1 2 3)
+                // will have a = (1 2 3)
+                if(getTag(&symbol) == TAG_NIL) continue;
                 assert(getTag(&symbol) == TAG_SYMBOL);
                 assert(getTag(&bindings[i]) != TAG_SIGNAL);
                 if (i < bindingSize) defineSymbol(symbol, bindings[i]);
@@ -113,6 +118,27 @@ static inline Box GCapplyList(Box box, FormType *formType, int *hasFrame) {
                     Box _box = symbol;
                     Print(getSymbol(&_box), stderr);
                     logDebug(" ^ Bound to \"%s\"", getRaw(symbol));
+                );
+                ++i;
+            }
+            // After parsing arguments, if cdr is a symbol: create variadic bindings
+            if(getTag(&symbols) == TAG_SYMBOL) {
+                logDebug("Variadic: %s", getRaw(symbols));
+                Box variadic = nil;
+                pointerRegistryPush(&variadic);
+                for(int j = bindingSize - 1; j >= i; --j) {
+                    // Creates variadic list in reverse
+                    Cons *cons = GCnewCons();
+                    Box _box = setBox((Value) cons, TAG_CONS);
+                    setCdr(&_box, variadic);
+                    setCar(&_box, bindings[j]);
+                    variadic = _box;
+                }
+                defineSymbol(symbols, variadic);
+                pointerRegistryPop();
+                doDebug(
+                    Print(getSymbol(&symbols), stderr);
+                    logDebug(" ^ Bound to \"%s\"", getRaw(symbols));
                 );
             }
         }
@@ -208,7 +234,7 @@ Box GCEval(Box box) {
                 // Apply special form
                 box = GCspecialForm(argumentBox);
             } else {
-                logDebug(" ^ Function call - (%s ...)", getRaw(functionBox));
+                logDebug(" ^ Function call - (@<%p> ...)", functionBox);
                 // Not a special form, apply it, can be a nonsymbol?
                 box = GCapplyList(box, &leafStatement, &hasFrame);
                 doDebug(
