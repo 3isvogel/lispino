@@ -32,16 +32,14 @@
 // Define all special forms
 #define SPECIAL_FORMS_LIST      \
 X(quote,     , Quote, LEAF)     \
-/* X(quasiQuote,, QuasiQuote, LEAF)     \
-X(unquote,, Unquote, LEAF) */    \
 X(if,      GC, If, COMPOSITE)   \
-X(do,      GC, Do, COMPOSITE)   \
+X(progn,      GC, Progn, COMPOSITE)   \
 X(lambda,    , Lambda, LEAF)    \
-X(define,    , Define, LEAF)    \
-/*X(defmacro,  , DefMacro, LEAF) */
+X(setq,    , Setq, LEAF)    \
 
 // Define all primitives
 #define PRIMITIVES_LIST     \
+X(eval,     Eval)           \
 X(car,      Car)            \
 X(cdr,      Cdr)            \
 X(cons,     Cons)           \
@@ -218,8 +216,7 @@ Box GCspecialFormIf(Box box) {
     return getCar(&statementsBox);
 }
 
-// "do" special form
-Box GCspecialFormDo(Box box) {
+Box GCspecialFormProgn(Box box) {
 
     Box currentBox = getCar(&box),
         remainingBox = getCdr(&box);
@@ -284,7 +281,7 @@ Box specialFormLambda(Box box) {
 }
 
 // Associate a value obtained by evaluating the second argument to a symbol
-Box specialFormDefine(Box box) {
+Box specialFormSetq(Box box) {
     Box symbolBox = getCar(&box);
 
     if (getTag(&symbolBox) == TAG_SYMBOL) {
@@ -327,6 +324,10 @@ Box primitiveUnknown(BoxArgs args) {
     const Box box = boxSignal(SIGNAL_BAD_REFERENCE);
     trace(&box);
     return box;
+}
+
+Box primitiveEval(BoxArgs args) {
+    return GCEval(*args.data);
 }
 
 Box primitiveCar(BoxArgs args) {
