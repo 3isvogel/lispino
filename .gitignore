@@ -56,3 +56,6 @@ dkms.conf
 
 # Binaries
 bin/
+
+# Emacs buffer and und-tree files
+*.~undo-tree~ 
