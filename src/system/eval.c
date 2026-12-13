@@ -27,7 +27,7 @@ BoxRef GCevalBinding(Box box, unsigned int* bindingSize) {
     // evalAst is called exclusively with cons
     // TODO: consider implementing stack frames using Box(TAG_INT, base_pointer)
     BoxRef bindings = bindStackReserveN(0);     /// <- hacky, should actually use a framed stack
-    BoxRef binding = bindings;
+    BoxRef binding;
     pointerRegistryPush(&box);
     for(*bindingSize = 0, binding = bindings
         ; getTag(&box) == TAG_CONS           // This allows me to terminate lists with anything:
@@ -60,6 +60,10 @@ BoxRef GCevalBinding(Box box, unsigned int* bindingSize) {
  * @return result of applying value
  */
 static inline Box GCapplyList(Box box, FormType *formType, int *hasFrame) {
+    doDebug(
+            logDebug("Applying list v formType:[%d] hasFrame:[%d]", *formType, *hasFrame);
+            Print(box, stderr);
+           );
     sig_check(box);
 
     // TODO: remove

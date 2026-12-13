@@ -64,6 +64,10 @@ int main(int argc, char** argv) {
         fflush(stdout);
         // Read 1 vaild s-expr
         Box ret = Read(&eof);
+        doDebug(
+              logDebug("Reading form");
+              Print(ret, stderr);
+             );
         // TODO: remove temporary leaky check: at top level, pointer registry should be empty
         assert(pointerRegistryLeaking() == 0);
         ret = GCEval(ret);
