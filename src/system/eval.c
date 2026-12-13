@@ -30,8 +30,7 @@ BoxRef GCevalBinding(Box box, unsigned int* bindingSize) {
     BoxRef binding = bindings;
     pointerRegistryPush(&box);
     for(*bindingSize = 0, binding = bindings
-        ; getTag(binding) != TAG_SIGNAL         // Might not be standard, but is an easier check
-          && getTag(&box) == TAG_CONS           // This allows me to terminate lists with anything:
+        ; getTag(&box) == TAG_CONS           // This allows me to terminate lists with anything:
         ; box = getCdr(&box))                   // (+ a b . c) == (+ a b)
     {
         binding = bindStackReserve();           ///
@@ -42,9 +41,11 @@ BoxRef GCevalBinding(Box box, unsigned int* bindingSize) {
             logDebug(" ^ Value");
         );
         trace(binding);
+        if(getTag(binding) == TAG_SIGNAL) {
+            bindings = binding;
+            break;
+        }
     }
-    if (getTag(binding) == TAG_SIGNAL)          // Early exit, return the value instead
-        bindings = binding;
     pointerRegistryPop();
     return bindings;
 }
