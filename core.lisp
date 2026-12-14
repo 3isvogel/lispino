@@ -1,6 +1,3 @@
-;; Constants
-(setq nil ())
-
 ;; Types
 (setq t-int (? 1))
 (setq t-cons (? (cons 1)))

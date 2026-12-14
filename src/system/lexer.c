@@ -165,7 +165,10 @@ actuallyASymbol:
             if (token.text[0] == ':')
                 token.type = TTYPE_LABEL;
             else
-                token.type = TTYPE_SYMBOL;
+                if (!strcmp(token.text, "nil"))
+                    token.type = TTYPE_NIL;
+                else
+                    token.type = TTYPE_SYMBOL;
             goto lexerReturn;
         } else if (cc >= '!' && cc <= '\'') {
             logError("Got char '%c'", cc);
